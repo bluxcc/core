@@ -3,7 +3,7 @@
   "version": "0.3.13",
   "homepage": "https://blux.cc",
   "description": "Blux is a wallet infra for the Stellar network",
- ` "type": "module",
+ "type": "module",
   "main": "./dist/index.cjs.js",
   "module": "./dist/index.esm.js",
   "types": "./dist/index.d.ts",
