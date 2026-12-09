@@ -122,7 +122,7 @@ const InputCard = ({
             style={{
               color: appearance.textColor,
               fontFamily: appearance.fontFamily,
-              ['--input-text-color' as any]:
+              ['--bluxcc-input-text-color' as any]:
                 appearance.textColor as React.CSSProperties,
             }}
             onFocus={() => setIsFocused(true)}

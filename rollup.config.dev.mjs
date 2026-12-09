@@ -8,6 +8,7 @@ import typescript from '@rollup/plugin-typescript';
 import peerDepsExternal from 'rollup-plugin-peer-deps-external';
 import { stripCssFromDts } from './rollup-strip-css-dts.mjs';
 import { inlinePublicTypesPlugin } from './rollup-inline-public-types.mjs';
+import { inlineModalFont, isolateModalCss } from './rollup-isolate-modal-css.mjs';
 
 const commonPlugins = [
   json(),
@@ -31,12 +32,13 @@ const commonPlugins = [
   commonjs({
     transformMixedEsModules: true,
   }),
+  inlineModalFont,
   postcss({
     extract: false,
-    inject: true,
+    inject: false,
     minimize: false,
     sourceMap: true,
-    plugins: [tailwindcss],
+    plugins: [tailwindcss, isolateModalCss],
   }),
   typescript({ tsconfig: './tsconfig.json' }),
 ];

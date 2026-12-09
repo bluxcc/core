@@ -9,6 +9,7 @@ import typescript from '@rollup/plugin-typescript';
 import peerDepsExternal from 'rollup-plugin-peer-deps-external';
 import { stripCssFromDts } from './rollup-strip-css-dts.mjs';
 import { inlinePublicTypesPlugin } from './rollup-inline-public-types.mjs';
+import { inlineModalFont, isolateModalCss } from './rollup-isolate-modal-css.mjs';
 
 const commonPlugins = [
   json(),
@@ -31,16 +32,17 @@ const commonPlugins = [
   commonjs({
     transformMixedEsModules: true,
   }),
+  inlineModalFont,
   postcss({
     extract: false,
-    inject: true,
+    inject: false,
     // cssnano's calc plugin cannot parse Tailwind's `infinity` keyword.
     // Leaving those calcs alone keeps `rounded-full` and similar utilities intact.
     minimize: {
       preset: ['default', { calc: false }],
     },
     sourceMap: false,
-    plugins: [tailwindcss],
+    plugins: [tailwindcss, isolateModalCss],
   }),
   typescript({
     tsconfig: './tsconfig.json',

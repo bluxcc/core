@@ -37,7 +37,7 @@ export function stripCssFromDts(dir = 'dist') {
       await stripDir(dir);
       await writeFile(
         join(dir, 'tailwind.css.d.ts'),
-        'declare const styles: Record<string, string>;\nexport default styles;\n',
+        'declare const styles: string;\nexport default styles;\n',
       );
     },
   };

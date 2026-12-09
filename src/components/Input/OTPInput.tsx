@@ -80,7 +80,7 @@ const OTPInput: React.FC<OTPInputProps> = ({ otp, setOtp, error }) => {
       borderRadius: appearance.borderRadius,
       color: appearance.accentColor,
       background: appearance.fieldBackground,
-      '--tw-ring-color': error ? '#FF6666' : appearance.accentColor,
+      '--bluxcc-tw-ring-color': error ? '#FF6666' : appearance.accentColor,
       borderColor: error
         ? '#FF6666'
         : digit

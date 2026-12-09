@@ -178,7 +178,7 @@ const SelectAsset = () => {
             {
               background: appearance.fieldBackground,
               borderWidth: appearance.borderWidth,
-              '--tw-ring-color': getBorderAndRingColor(),
+              '--bluxcc-tw-ring-color': getBorderAndRingColor(),
               borderRadius: appearance.borderRadius,
               borderColor: getBorderAndRingColor(),
               color: appearance.textColor,

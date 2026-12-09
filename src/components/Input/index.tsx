@@ -124,7 +124,7 @@ const InputField = ({
         onMouseLeave={onMouseLeave}
         style={
           {
-            '--tw-ring-color': getBorderAndRingColor(),
+            '--bluxcc-tw-ring-color': getBorderAndRingColor(),
             border: `${appearance.borderWidth} solid ${getBorderAndRingColor()}`,
             borderRadius: appearance.borderRadius,
             backgroundColor: appearance.fieldBackground,

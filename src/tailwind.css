@@ -5,6 +5,22 @@
 
 @source "../node_modules/@bluxcc/react/dist/**/*.{js,jsx,ts,tsx}";
 
+:host {
+  all: initial !important;
+  display: contents !important;
+  direction: ltr !important;
+  unicode-bidi: isolate !important;
+}
+
+:host::before,
+:host::after {
+  content: none !important;
+}
+
+#bluxcc-root {
+  --bluxcc-input-text-color: initial;
+}
+
 [class^='bluxcc'],
 [class*=' bluxcc'] {
   /* all prefixed Tailwind elements */
@@ -99,8 +115,8 @@
   -webkit-box-shadow: 0 0 0 1000px transparent inset !important;
   box-shadow: 0 0 0 1000px transparent inset !important;
   transition: background-color 5000s ease-in-out 0s !important;
-  -webkit-text-fill-color: var(--input-text-color) !important;
-  color: var(--input-text-color) !important;
+  -webkit-text-fill-color: var(--bluxcc-input-text-color) !important;
+  color: var(--bluxcc-input-text-color) !important;
 }
 
 @theme {

@@ -260,11 +260,21 @@ test('signing resolves old and new names with or without wallet detection', () =
 });
 
 test('createConfig normalizes aliases through both exclusion filters', async () => {
-  const body = { appendChild() {}, contains: () => false };
+  const body = {
+    appendChild(child) { child.parentNode = this; },
+  };
+  const document = {
+    body,
+    readyState: 'complete',
+    createElement: () => ({ attachShadow: () => ({ append() {} }) }),
+  };
+  body.ownerDocument = document;
   const app = setup(
     {
       'react-dom/client': { createRoot: () => ({ render() {} }) },
       'src/components/Provider': { Provider: () => null },
+      'src/tailwind.css': { default: '' },
+      'src/assets/fonts/Manrope.woff2': { default: '' },
       'src/utils/themeInheritance': { configureThemeInheritance: () => ({}) },
       'src/utils/initializeTrezor': {},
       'src/utils/initializeWalletConnect': {},
@@ -272,7 +282,7 @@ test('createConfig normalizes aliases through both exclusion filters', async () 
       'src/utils/socialLogin': { getEnabledSocials() {} },
     },
     {
-      document: { body, readyState: 'complete', createElement: () => ({}) },
+      document,
       window: { addEventListener() {} },
     },
   );

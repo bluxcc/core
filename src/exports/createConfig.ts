@@ -5,6 +5,8 @@ import { Horizon, rpc } from '@stellar/stellar-sdk';
 import { getState } from '../store';
 import { authenticateAppId } from '../utils/api';
 import { Provider } from '../components/Provider';
+import { bluxFontFamily } from '../constants/themes';
+import manropeFont from '../assets/fonts/Manrope.woff2';
 import { IConfig, IInternalConfig } from '../types';
 import { initializeTrezor } from '../utils/initializeTrezor';
 import { initializeWalletConnect } from '../utils/initializeWalletConnect';
@@ -13,6 +15,7 @@ import { configureThemeInheritance } from '../utils/themeInheritance';
 import { resolveConfigDefaults } from '../utils/configDefaults';
 import { handleLoadWallets } from '../utils/loadWallets';
 import { canonicalWalletName } from '../utils/walletNames';
+import modalCss from '../tailwind.css';
 import {
   getNetworkRpc,
   loginMethodsIncludeWallet,
@@ -39,45 +42,43 @@ export type {
 } from '../types';
 
 let root: Root | null = null;
-let isInitiated = false;
-let container: HTMLDivElement | null = null;
-let lastParentElement: HTMLElement | null = null;
-
-const cleanUpBlux = () => {
-  // should not be uncommented
-  // if (root) {
-  //   queueMicrotask(() => {
-  //     try {
-  //       if (root) {
-  //         root.unmount();
-  //
-  //         root = null;
-  //       }
-  //     } catch { }
-  //   });
-  // }
-
-  if (container && lastParentElement && lastParentElement.contains(container)) {
-    lastParentElement.removeChild(container);
-  }
-};
+let host: HTMLDivElement | null = null;
+let mountVersion = 0;
+const documentsWithFont = new WeakSet<Document>();
 
 const init = (element: HTMLElement = document.body) => {
-  if (isInitiated) {
-    cleanUpBlux();
+  const ownerDocument = element.ownerDocument;
+  const isBodyMount = element === ownerDocument.body;
+  const view = ownerDocument.defaultView;
+
+  if (view?.FontFace && !documentsWithFont.has(ownerDocument)) {
+    const bytes = Uint8Array.from(view.atob(manropeFont), (char) => char.charCodeAt(0));
+    ownerDocument.fonts.add(new view.FontFace(bluxFontFamily, bytes, {
+      weight: '200 800',
+    }));
+    documentsWithFont.add(ownerDocument);
   }
 
-  lastParentElement = element;
+  if (!root || !host) {
+    host = ownerDocument.createElement('div');
+    const shadow = host.attachShadow({ mode: 'open' });
+    const styles = ownerDocument.createElement('style');
+    styles.textContent = modalCss;
+    const container = ownerDocument.createElement('div');
+    container.id = 'bluxcc-root';
+    shadow.append(styles, container);
+    root = createRoot(container);
+  }
 
-  container = document.createElement('div');
+  if (host.parentNode !== element) {
+    element.appendChild(host);
+  }
 
-  element.appendChild(container);
-
-  root = createRoot(container);
   root.render(
     createElement(Provider, {
-      isBodyMount: element === document.body,
-      mountElement: element === document.body ? undefined : element,
+      key: ++mountVersion,
+      isBodyMount,
+      mountElement: isBodyMount ? undefined : element,
     }),
   );
 };
@@ -102,8 +103,6 @@ const init = (element: HTMLElement = document.body) => {
  * @throws If `config` is empty or missing `appId`, or if the network options are invalid.
  */
 export function createConfig(config: IConfig, element?: HTMLElement) {
-  isInitiated = true;
-
   if (!config || Object.keys(config).length === 0) {
     throw new Error('BLUX: createConfig must take a config object');
   }

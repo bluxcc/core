@@ -1,8 +1,10 @@
 import { IAppearance } from '../types';
 
+export const bluxFontFamily = 'Blux Manrope';
+
 export const defaultLightTheme: IAppearance = {
   logo: '',
-  fontFamily: 'Manrope',
+  fontFamily: `"${bluxFontFamily}", sans-serif`,
   textColor: '#000000',
   accentColor: '#0c1083',
   background: '#ffffff',
@@ -17,7 +19,7 @@ export const defaultLightTheme: IAppearance = {
 
 export const defaultDarkTheme: IAppearance = {
   logo: '',
-  fontFamily: 'Manrope',
+  fontFamily: `"${bluxFontFamily}", sans-serif`,
   textColor: '#ffffff',
   accentColor: '#ffffff',
   background: '#000000',
