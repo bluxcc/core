@@ -2,7 +2,7 @@ import { Route } from '../../enums';
 import { useAppStore } from '../../store';
 import Button from '../../components/Button';
 import { useLang } from '../../hooks/useLang';
-import { walletsConfig } from '../../wallets';
+import { getWalletConfig, getWalletDisplayName } from '../../wallets';
 import Divider from '../../components/Divider';
 import CDNFiles from '../../constants/cdnFiles';
 import CDNImage from '../../components/CDNImage';
@@ -19,7 +19,7 @@ const Failed = () => {
   // Retrying the same identity is pointless, so we explain why and send the
   // user back to pick a different account instead of offering "Try again".
   const isAccessDenied = store.waitingStatus === 'login' && !!store.loginError;
-  const walletName = store.user?.authValue ?? 'wallet';
+  const walletName = getWalletDisplayName(store.user?.authValue ?? 'wallet');
 
   const getFailureContent = () => {
     switch (store.waitingStatus) {
@@ -61,11 +61,8 @@ const Failed = () => {
     } else if (store.waitingStatus === 'sendTransaction') {
       sendTransactionProcess(store);
     } else if (store.waitingStatus === 'login') {
-      connectWalletProcess(
-        store,
-        // @ts-ignore
-        walletsConfig[store.user?.authValue || 'Rabet'],
-      );
+      const wallet = getWalletConfig(store.user?.authValue || 'Rabet');
+      if (wallet) connectWalletProcess(store, wallet);
     }
   };
 

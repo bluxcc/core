@@ -8,7 +8,7 @@ import {
   waitForBluxReady,
 } from '../utils/appValidity';
 import { checkRecentLogins } from '../utils/checkRecentLogins';
-import { canonicalWalletName } from '../utils/helpers';
+import { canonicalWalletName } from '../utils/walletNames';
 import { authenticateWithPasskey } from '../utils/passkey';
 import {
   awaitSocialLogin,

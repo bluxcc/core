@@ -54,11 +54,13 @@ export type ILoginMethods = Array<
   'wallet' | 'sms' | 'email' | 'passkey' | ISocialProvider
 >;
 
-/** Canonical names of the wallets Blux can integrate with. */
+/** Supported wallet names and common aliases. */
 export type IWalletNames = Array<
   | 'rabet'
   | 'albedo'
   | 'freighter'
+  | 'varial'
+  | 'Freighter (Varial)'
   | 'metamask'
   | 'xbull'
   | 'lobstr'
@@ -170,9 +172,9 @@ export interface IConfig {
   loginMethods?: Array<ILoginMethods[number] | LooseString>;
   /** Custom Horizon/Soroban endpoints per network; required for custom networks. */
   transports?: ITransports;
-  /** Wallets to hide from the picker. Names are case-insensitive and ignore whitespace. Defaults to `['lobstr']`; pass `[]` to exclude none. */
+  /** Wallets to hide from the picker. Names ignore case and common separators; `'freighter'` and `'varial'` are aliases. Defaults to `['lobstr']`; pass `[]` to exclude none. */
   excludeWallets?: Array<IWalletNames[number] | LooseString>;
-  /** Wallets to surface first in the picker, in the given order. */
+  /** Wallets to surface first, in the given order. Accepts the same aliases as `excludeWallets`. */
   orderWallets?: Array<IWalletNames[number] | LooseString>;
   /** WalletConnect metadata; required to enable WalletConnect. */
   walletConnect?: IWalletConnectMetaData;
@@ -234,6 +236,7 @@ export interface IAppearance {
 export type WalletProofType = 'signed_transaction' | 'signed_message';
 
 export interface IWallet {
+  /** Registry/UI name. Normalize user-supplied aliases before comparing. */
   name: SupportedWallet;
   website: string;
   /**
@@ -363,8 +366,8 @@ export interface ISubmittedTransaction<TReturnValue = unknown> {
    * transactions, or the finalized Soroban RPC transaction for contract calls.
    */
   raw:
-    | Horizon.HorizonApi.SubmitTransactionResponse
-    | rpc.Api.GetSuccessfulTransactionResponse;
+  | Horizon.HorizonApi.SubmitTransactionResponse
+  | rpc.Api.GetSuccessfulTransactionResponse;
 }
 
 /** Result of a sign-and-send: the submitted transaction, or the signed XDR when not submitting. */

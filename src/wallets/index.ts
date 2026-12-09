@@ -17,6 +17,7 @@ import { freighterConfig } from './freighter';
 import { metamaskConfig } from './metamask';
 import { cactusLinkConfig } from './cactuslink';
 import { walletConnectConfig } from './walletConnect';
+import { canonicalWalletName, resolveWalletName } from '../utils/walletNames';
 
 export const walletsConfig: Record<SupportedWallet, IWallet> = {
   [SupportedWallet.Freighter]: freighterConfig,
@@ -38,6 +39,14 @@ export const walletsConfig: Record<SupportedWallet, IWallet> = {
   [SupportedWallet.Trezor]: trezorConfig,
 };
 
+export const getWalletConfig = (walletName: string): IWallet | undefined => {
+  const name = resolveWalletName(walletName);
+  return name ? walletsConfig[name] : undefined;
+};
+
+export const getWalletDisplayName = (walletName: string): string =>
+  resolveWalletName(walletName) ?? walletName;
+
 /**
  * Resolves the wallet config that signs for the given user. Wallet logins sign
  * with their own wallet; every other auth method (email, socials, passkey)
@@ -52,8 +61,10 @@ export const getSigningWallet = (
 ): IWallet | undefined => {
   if (user.authMethod === 'wallet') {
     return (
-      availableWallets.find((w) => w.name === user.authValue) ??
-      walletsConfig[user.authValue as SupportedWallet]
+      availableWallets.find(
+        (w) =>
+          canonicalWalletName(w.name) === canonicalWalletName(user.authValue),
+      ) ?? getWalletConfig(user.authValue)
     );
   }
 

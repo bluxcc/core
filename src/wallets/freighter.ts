@@ -18,7 +18,7 @@ export const freighterConfig: IWallet = {
     try {
       if (!(await isConnected())) {
         throw new Error(
-          'BLUX: Varial (formerly Freighter) Wallet is not installed or connected.',
+          'BLUX: Freighter (Varial) Wallet is not installed or connected.',
         );
       }
 
@@ -29,20 +29,20 @@ export const freighterConfig: IWallet = {
         result.error.message === 'The user rejected this request.'
       ) {
         throw new Error(
-          'BLUX: Failed to connect to Varial (formerly Freighter)',
+          'BLUX: Failed to connect to Freighter (Varial)',
         );
       }
 
       if (result.address.trim() === '') {
         throw new Error(
-          'BLUX: Failed to connect to Varial (formerly Freighter).',
+          'BLUX: Failed to connect to Freighter (Varial).',
         );
       }
 
       return result.address;
     } catch (error: any) {
       if (
-        error.message === 'Failed to connect to Varial (formerly Freighter).'
+        error.message === 'Failed to connect to Freighter (Varial).'
       ) {
         const res = await freighterConfig.connect();
 
@@ -50,16 +50,16 @@ export const freighterConfig: IWallet = {
       }
 
       throw new Error(
-        'BLUX: Failed to connect to Varial (formerly Freighter).',
+        'BLUX: Failed to connect to Freighter (Varial).',
       );
     }
   },
-  disconnect: async () => {},
+  disconnect: async () => { },
   getNetwork: async () => {
     try {
       if (!(await isConnected())) {
         throw new Error(
-          'BLUX: Varial (formerly Freighter) Wallet is not installed or connected.',
+          'BLUX: Freighter (Varial) Wallet is not installed or connected.',
         );
       }
 
@@ -67,7 +67,7 @@ export const freighterConfig: IWallet = {
 
       if (network.error) {
         throw new Error(
-          'BLUX: Failed to get network from Varial (formerly Freighter)',
+          'BLUX: Failed to get network from Freighter (Varial)',
         );
       }
 
@@ -117,7 +117,7 @@ export const freighterConfig: IWallet = {
     try {
       if (!(await isConnected())) {
         throw new Error(
-          'BLUX: Varial (formerly Freighter) Wallet is not installed or connected.',
+          'BLUX: Freighter (Varial) Wallet is not installed or connected.',
         );
       }
 
@@ -128,14 +128,14 @@ export const freighterConfig: IWallet = {
 
       if (error || !signedAuthEntry) {
         throw new Error(
-          'BLUX: Could not signedAuthEntry using Varial (formerly Freighter)',
+          'BLUX: Could not signedAuthEntry using Freighter (Varial)',
         );
       }
 
       return Buffer.from(signedAuthEntry).toString('base64');
     } catch (error) {
       throw new Error(
-        'BLUX: Failed to sign the transaction with Varial (formerly Freighter).',
+        'BLUX: Failed to sign the transaction with Freighter (Varial).',
       );
     }
   },
@@ -148,7 +148,7 @@ export const freighterConfig: IWallet = {
 
       if (error || !signedMessage) {
         throw new Error(
-          'BLUX: Failed to sign message using Varial (formerly Freighter)',
+          'BLUX: Failed to sign message using Freighter (Varial)',
         );
       }
 
@@ -157,7 +157,7 @@ export const freighterConfig: IWallet = {
         : Buffer.from(signedMessage).toString('base64');
     } catch {
       throw new Error(
-        'BLUX: Failed to sign message using Varial (formerly Freighter)',
+        'BLUX: Failed to sign message using Freighter (Varial)',
       );
     }
   },
@@ -165,7 +165,7 @@ export const freighterConfig: IWallet = {
     try {
       if (!(await isConnected())) {
         throw new Error(
-          'BLUX: Varial (formerly Freighter) Wallet is not installed or connected.',
+          'BLUX: Freighter (Varial) Wallet is not installed or connected.',
         );
       }
 
@@ -177,7 +177,7 @@ export const freighterConfig: IWallet = {
       return result.signedTxXdr;
     } catch (error) {
       throw new Error(
-        'BLUX: Failed to sign the transaction with Varial (formerly Freighter).',
+        'BLUX: Failed to sign the transaction with Freighter (Varial).',
       );
     }
   },

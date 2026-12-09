@@ -3,7 +3,9 @@ import { createStore } from 'zustand/vanilla';
 
 import { IInternalConfig } from '../types';
 import { defaultLightTheme } from '../constants/themes';
-import { IStellarConfig, IUser, store } from '../store';
+import type { IStellarConfig, IUser } from '../store';
+
+type MainStore = typeof import('../store').store;
 
 export interface IExportedStore {
   config: IInternalConfig;
@@ -47,7 +49,7 @@ export const exportedStore = createStore<IExportedStore>(() => ({
   wallets: [],
 }));
 
-export const syncExportedStore = (mainStore: typeof store) => {
+export const syncExportedStore = (mainStore: MainStore) => {
   const mainState = mainStore.getState();
 
   exportedStore.setState({

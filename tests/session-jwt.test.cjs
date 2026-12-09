@@ -113,7 +113,6 @@ function setup({
         return response(request);
       },
       timeout: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
-      canonicalWalletName: (name) => name.toLowerCase().replace(/\s+/g, ''),
       getWalletNetwork: async () => 'wallet-network',
       setRecentConnectionMethod() {},
     },
@@ -861,4 +860,94 @@ test('logout cancels legacy restoration while wallet detection is pending', asyn
   assert.equal(app.walletCalls.connect, 0);
   assert.equal(app.store.getState().user, undefined);
   assert.equal(app.storage.getItem(SESSION_KEY), null);
+});
+
+test('Freighter branding preserves named login and the API wallet identity', async () => {
+  const freighter = setup().load('src/wallets/freighter').freighterConfig;
+
+  for (const name of [
+    'freighter',
+    ' VARIAL ',
+    'Freighter (Varial)',
+    'Varial (Freighter)',
+    'Varial (formerly Freighter)',
+    'freighter-varial',
+  ]) {
+    const app = setup({ method: 'wallet', walletName: freighter.name });
+    app.store.getState().setWallets([app.wallet]);
+
+    const user = await app.load('src/exports/loginMethods').loginWallet(name);
+    assert.equal(user.authValue, 'Freighter (Varial)');
+    const challenge = app.requests.find(({ url }) => url.endsWith('/auth'));
+    assert.equal(JSON.parse(challenge.options.body).auth_value, 'Freighter');
+    assert.equal(
+      JSON.parse(app.storage.getItem(SESSION_KEY)).authValue,
+      'Freighter (Varial)',
+    );
+  }
+});
+
+for (const withJwt of [false, true]) {
+  test(`Freighter branding restores an existing ${withJwt ? 'JWT' : 'legacy'} session`, async () => {
+    const freighter = setup().load('src/wallets/freighter').freighterConfig;
+    for (const alias of [
+      'Freighter',
+      'varial',
+      'Freighter (Varial)',
+      'Varial (formerly Freighter)',
+    ]) {
+      const app = setup({ method: 'wallet', walletName: freighter.name });
+      app.storage.setItem(
+        SESSION_KEY,
+        JSON.stringify({
+          appId: 'app-one',
+          authMethod: 'wallet',
+          authValue: alias,
+          timestamp: Date.now(),
+          ...(withJwt ? { jwt: 'session-token' } : {}),
+        }),
+      );
+      app.store.getState().setWallets([app.wallet]);
+      app.respond(async () => ({
+        status: 200,
+        result: {
+          auth_method: 'wallet',
+          auth_value: alias.toLowerCase(),
+          wallet: 'GWALLET',
+        },
+      }));
+
+      assert.equal(
+        await app.load('src/utils/checkRecentLogins').checkRecentLogins(),
+        true,
+      );
+      assert.equal(app.store.getState().user.authValue, 'Freighter (Varial)');
+      assert.equal(app.walletCalls.connect, withJwt ? 0 : 1);
+      assert.equal(
+        JSON.parse(app.storage.getItem(SESSION_KEY)).authValue,
+        'Freighter (Varial)',
+      );
+    }
+  });
+}
+
+test('wallet aliases do not bypass availability or wallet login configuration', async () => {
+  const freighter = setup().load('src/wallets/freighter').freighterConfig;
+  for (const alias of ['freighter', 'varial', 'Freighter (Varial)']) {
+    const app = setup({ method: 'wallet', walletName: freighter.name });
+    await assert.rejects(
+      app.load('src/exports/loginMethods').loginWallet(alias),
+      /not available in this browser/,
+    );
+    app.store.getState().setWallets([app.wallet]);
+    app.store.setState((state) => ({
+      ...state,
+      config: { ...state.config, loginMethods: ['email'] },
+    }));
+    await assert.rejects(
+      app.load('src/exports/loginMethods').loginWallet(alias),
+      /'wallet' is not enabled/,
+    );
+    assert.equal(app.walletCalls.connect, 0);
+  }
 });

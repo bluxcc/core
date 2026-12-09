@@ -1,4 +1,5 @@
 import { useAppStore } from '../../store';
+import { getWalletDisplayName } from '../../wallets';
 import Button from '../../components/Button';
 import { useLang } from '../../hooks/useLang';
 import Divider from '../../components/Divider';
@@ -15,7 +16,7 @@ const Waiting = () => {
 
   const waitingStatus = store.waitingStatus;
   const appearance = store.config.appearance;
-  const walletName = user?.authValue ?? 'wallet';
+  const walletName = getWalletDisplayName(user?.authValue ?? 'wallet');
 
   const getWaitingContent = () => {
     switch (waitingStatus) {

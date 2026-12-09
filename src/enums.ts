@@ -4,7 +4,7 @@ export enum SupportedWallet {
   Api = 'API',
   Rabet = 'Rabet',
   Albedo = 'Albedo',
-  Freighter = 'Varial (formerly Freighter)',
+  Freighter = 'Freighter (Varial)',
   MetaMask = 'MetaMask',
   Xbull = 'xBull',
   Lobstr = 'LOBSTR',

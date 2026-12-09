@@ -1,5 +1,6 @@
 import { IUser } from '../store';
 import { BluxAccessDeniedError } from './errors';
+import { canonicalWalletName } from './walletNames';
 import { bufferToBase64Url, fetcher, timeout } from './helpers';
 import { AuthenticateApiResponse, WalletProofType } from '../types';
 import { BLUX_API, BLUX_APP_ID_HEADER } from '../constants/consts';
@@ -378,7 +379,11 @@ export const apiWalletChallenge = async (
       body: JSON.stringify({
         wallet: walletAddress,
         auth_method: 'wallet',
-        auth_value: walletName,
+        // Preserve the existing server-side identity across wallet rebrands.
+        auth_value:
+          canonicalWalletName(walletName) === 'freighter'
+            ? 'Freighter'
+            : walletName,
         proof_type: proofType,
       }),
     });

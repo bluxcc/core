@@ -44,6 +44,8 @@ const commonPlugins = [
 const config = [
   {
     input: 'src/index.ts',
+    context: 'void 0',
+    external: ['@creit.tech/stellar-wallets-kit'],
     output: [
       {
         file: 'dist/index.esm.js',

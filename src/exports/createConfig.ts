@@ -11,9 +11,10 @@ import { initializeWalletConnect } from '../utils/initializeWalletConnect';
 import { getEnabledSocials } from '../utils/socialLogin';
 import { configureThemeInheritance } from '../utils/themeInheritance';
 import { resolveConfigDefaults } from '../utils/configDefaults';
+import { handleLoadWallets } from '../utils/loadWallets';
+import { canonicalWalletName } from '../utils/walletNames';
 import {
   getNetworkRpc,
-  handleLoadWallets,
   loginMethodsIncludeWallet,
   validateNetworkOptions,
   validateOrderWallets,
@@ -151,10 +152,8 @@ export function createConfig(config: IConfig, element?: HTMLElement) {
     (appearance) => getState().setAppearance(appearance),
   );
 
-  let excludeWallets = config.excludeWallets || ['lobstr'];
-
-  excludeWallets = excludeWallets.map((x) =>
-    x.toLowerCase().replace(/\s+/g, ''),
+  const excludeWallets = Array.from(
+    new Set((config.excludeWallets || ['lobstr']).map(canonicalWalletName)),
   );
 
   const orderWallets = validateOrderWallets(config.orderWallets);
@@ -218,8 +217,7 @@ export function createConfig(config: IConfig, element?: HTMLElement) {
 
   handleLoadWallets(excludeWallets, orderWallets).then((wallets) => {
     const includedWallets = wallets.filter(
-      (w) =>
-        !excludeWallets.includes(w.name.toLowerCase().replace(/\s+/g, '')),
+      (w) => !excludeWallets.includes(canonicalWalletName(w.name)),
     );
 
     setWallets(includedWallets);

@@ -7,6 +7,7 @@ import { XLM } from './constants/assets';
 import { Route, SupportedWallet } from './enums';
 import { defaultLightTheme } from './constants/themes';
 import { clearStoredSession } from './utils/sessionStorage';
+import { resolveWalletName } from './utils/walletNames';
 import type { UseBalancesResult } from './hooks/useBalances';
 import { syncExportedStore } from './exports/exportedStore';
 import Emitter, { BluxEvent, BluxEventMap } from './utils/events';
@@ -413,6 +414,7 @@ export const store = createStore<IStore>((set) => ({
       modal: { ...current.modal, isOpen: false },
     })),
   connectWallet: (walletName: string) => {
+    walletName = resolveWalletName(walletName) ?? walletName;
     const route =
       walletName === SupportedWallet.WalletConnect
         ? Route.WALLET_CONNECT

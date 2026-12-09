@@ -14,7 +14,7 @@ Blux Core is a JavaScript/TypeScript SDK for adding authentication, Stellar wall
 ## Features
 
 - **Framework-Agnostic**: Use Blux Core with vanilla JavaScript, TypeScript, or any frontend framework.
-- **Multi-Wallet Support**: Integrate Stellar wallets such as **Rabet, xBull, LOBSTR, Varial (Freighter), Albedo, HOT Wallet, Hana, and more**.
+- **Multi-Wallet Support**: Integrate Stellar wallets such as **Rabet, xBull, LOBSTR, Freighter (Varial), Albedo, HOT Wallet, Hana, and more**.
 - **Email, Passkey & Social Authentication**: Onboard users without requiring them to install or manage a traditional wallet.
 - **Transaction Signing**: Connect wallets and request transaction signatures through a consistent interface.
 - **Soroban Support**: Add Stellar smart contract interactions to your application.
@@ -179,6 +179,15 @@ contract existence rules still apply after resolution.
 
 Create a project through the [Blux Dashboard](https://dashboard.blux.cc/) to obtain your application ID. You can create and manage multiple projects from the same account.
 
+### Wallet names
+
+Wallet names in `loginWallet`, `excludeWallets`, and `orderWallets` are
+case-insensitive and accept spaces and common separators. `freighter`,
+`varial`, and `Freighter (Varial)` all select the same wallet. The older
+`Varial (formerly Freighter)` name is also accepted, including in saved
+sessions and recent-wallet history. The SDK returns `Freighter (Varial)`
+as the wallet's name; normalized configuration lists use `freighter`.
+
 ### Persistent sign-in
 
 Accepted sessions are saved in localStorage and restored after a refresh or
@@ -289,7 +298,7 @@ These credentials are intended only for the configured testing environment. Refe
 
 Currently supported connection methods:
 
-- [x] **Varial (formerly Freighter)**
+- [x] **Freighter (Varial)**
 - [x] **MetaMask** through its native Stellar multichain session
 - [x] **Rabet**
 - [x] **WalletConnect**

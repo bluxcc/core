@@ -1,11 +1,11 @@
 import { Asset, Horizon } from '@stellar/stellar-sdk';
 
 import { XLM } from '../constants/assets';
-import { walletsConfig } from '../wallets';
 import EXPLORERS from '../constants/explorers';
 import translations from '../constants/locales';
 import { RECENT_CONNECTION_METHODS } from '../constants/consts';
 import { Route, StellarNetwork, SupportedWallet } from '../enums';
+import { canonicalWalletName, resolveWalletName } from './walletNames';
 import {
   IAsset,
   IWallet,
@@ -20,6 +20,7 @@ import {
 } from '../constants/networkDetails';
 
 export { getContrastColor, hexToRgba, isBackgroundDark } from './colors';
+export { canonicalWalletName } from './walletNames';
 
 export const bufferToBase64Url = (buf: ArrayBuffer) => {
   const bytes = new Uint8Array(buf);
@@ -376,32 +377,6 @@ export const getExplorerUrl = (
   return `${networkExplorer}/${explorer[endpoint]}/${value}`;
 };
 
-export const getMappedWallets = async (
-  walletNames: string[],
-): Promise<IWallet[]> => {
-  const checkedWallets = await Promise.all(
-    Object.values(walletsConfig).map(async (wallet) => {
-      try {
-        if (
-          walletNames.includes(wallet.name.toLowerCase().replace(/\s+/g, ''))
-        ) {
-          return { wallet, isAvailable: false };
-        }
-
-        const isAvailable = await wallet.isAvailable();
-
-        return { wallet, isAvailable };
-      } catch (_) {
-        return { wallet, isAvailable: false };
-      }
-    }),
-  );
-
-  const availableWallets = checkedWallets.filter((w) => !!w.isAvailable);
-
-  return availableWallets.map((w) => w.wallet);
-};
-
 export const getRecentConnectionMethod = () => {
   const walletName = localStorage.getItem(RECENT_CONNECTION_METHODS);
 
@@ -410,9 +385,17 @@ export const getRecentConnectionMethod = () => {
   }
 
   try {
-    const result = JSON.parse(walletName) as SupportedWallet[];
+    const result: unknown = JSON.parse(walletName);
+    if (!Array.isArray(result)) return [];
 
-    return result;
+    return Array.from(
+      new Set(
+        result
+          .filter((name): name is string => typeof name === 'string')
+          .map(resolveWalletName)
+          .filter((name): name is SupportedWallet => name !== undefined),
+      ),
+    );
   } catch (_) {
     return [];
   }
@@ -432,9 +415,6 @@ export const getNetworkByPassphrase = (passphrase: string) => {
 
 export { getNetworkRpc } from './networkRpc';
 
-export const canonicalWalletName = (name: string) =>
-  name.toLowerCase().replace(/\s+/g, '');
-
 // True when the app offers wallet login. Used so createConfig can flip isReady
 // without waiting on extension detection for email/social/passkey-only apps.
 export const loginMethodsIncludeWallet = (
@@ -453,16 +433,19 @@ export const getSortedCheckedWallets = (
 ): IWallet[] => {
   const recentNames = getRecentConnectionMethod();
 
-  const walletMap = new Map(wallets.map((w) => [w.name, w]));
+  const walletMap = new Map(
+    wallets.map((w) => [canonicalWalletName(w.name), w]),
+  );
   const recentWallets: IWallet[] = [];
   const seen = new Set<string>();
 
   for (const name of recentNames) {
-    const wallet = walletMap.get(name);
+    const canonical = canonicalWalletName(name);
+    const wallet = walletMap.get(canonical);
 
-    if (wallet) {
+    if (wallet && !seen.has(canonical)) {
       recentWallets.push(wallet);
-      seen.add(name);
+      seen.add(canonical);
     }
   }
 
@@ -473,13 +456,15 @@ export const getSortedCheckedWallets = (
       (w) => canonicalWalletName(w.name) === canonicalWalletName(priorityName),
     );
 
-    if (wallet && !seen.has(wallet.name)) {
+    if (wallet && !seen.has(canonicalWalletName(wallet.name))) {
       priorityWallets.push(wallet);
-      seen.add(wallet.name);
+      seen.add(canonicalWalletName(wallet.name));
     }
   }
 
-  const remainingWallets = wallets.filter((w) => !seen.has(w.name));
+  const remainingWallets = wallets.filter(
+    (w) => !seen.has(canonicalWalletName(w.name)),
+  );
 
   const result = [...recentWallets, ...priorityWallets, ...remainingWallets];
 
@@ -502,24 +487,6 @@ export const getWalletNetwork = async (wallet: IWallet) => {
     return '';
   }
 };
-
-export const handleLoadWallets = (
-  walletNames: string[],
-  orderWallets: string[] = [],
-): Promise<IWallet[]> =>
-  new Promise((res) => {
-    if (document.readyState === 'complete') {
-      loadWallets(walletNames, orderWallets).then((wallets) => {
-        res(wallets);
-      });
-    } else {
-      window.addEventListener('load', () => {
-        loadWallets(walletNames, orderWallets).then((wallets) => {
-          res(wallets);
-        });
-      });
-    }
-  });
 
 export const humanizeAmount = (
   amount: number | string,
@@ -558,40 +525,14 @@ export const formatUsd = (value: number | string): string => {
   })}`;
 };
 
-export const initializeRabetMobile = () => {
-  const handleMessage = (event: MessageEvent) => {
-    if (
-      event.origin === 'https://mobile.rabet.io' &&
-      event.data.type === 'RABET/INSTALL'
-    ) {
-      new Function(event.data.message)();
-
-      window.removeEventListener('message', handleMessage);
-    }
-  };
-
-  window.addEventListener('message', handleMessage);
-};
-
-export const loadWallets = async (
-  excludedWallets: string[],
-  orderWallets: string[] = [],
-) => {
-  initializeRabetMobile();
-
-  const wallets = await getMappedWallets(excludedWallets);
-
-  const sortAvailableWallets = getSortedCheckedWallets(wallets, orderWallets);
-
-  return sortAvailableWallets;
-};
-
 export const setRecentConnectionMethod = (walletName: SupportedWallet) => {
   const recentMethods = getRecentConnectionMethod();
 
   const newRecent = [
-    walletName,
-    ...recentMethods.filter((x) => x !== walletName),
+    resolveWalletName(walletName) ?? walletName,
+    ...recentMethods.filter(
+      (name) => canonicalWalletName(name) !== canonicalWalletName(walletName),
+    ),
   ];
 
   localStorage.setItem(RECENT_CONNECTION_METHODS, JSON.stringify(newRecent));

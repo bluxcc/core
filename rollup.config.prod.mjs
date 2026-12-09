@@ -34,17 +34,31 @@ const commonPlugins = [
   postcss({
     extract: false,
     inject: true,
-    minimize: true,
+    // cssnano's calc plugin cannot parse Tailwind's `infinity` keyword.
+    // Leaving those calcs alone keeps `rounded-full` and similar utilities intact.
+    minimize: {
+      preset: ['default', { calc: false }],
+    },
     sourceMap: false,
     plugins: [tailwindcss],
   }),
-  typescript({ tsconfig: './tsconfig.json' }),
+  typescript({
+    tsconfig: './tsconfig.json',
+    compilerOptions: { sourceMap: false },
+  }),
   terser(),
 ];
 
 const config = [
   {
     input: 'src/index.ts',
+    // Same value Rollup already substitutes for top-level `this` in ES modules.
+    // Naming it avoids the "rewritten to undefined" warning without changing runtime.
+    context: 'void 0',
+    // MetaMask's Stellar Wallets Kit wrapper imports this. Blux only uses the
+    // adapter, and the import is tree-shaken. Marking it external skips the
+    // unresolved-import warning without adding the package to the bundle.
+    external: ['@creit.tech/stellar-wallets-kit'],
     output: [
       {
         file: 'dist/index.esm.js',

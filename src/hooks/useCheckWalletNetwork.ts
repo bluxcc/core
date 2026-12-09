@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 
 import { IStore } from '../store';
-import { walletsConfig } from '../wallets';
-import { Route, SupportedWallet } from '../enums';
+import { getWalletConfig } from '../wallets';
+import { Route } from '../enums';
 import { getWalletNetwork } from '../utils/helpers';
 import { internalSwitchNetwork } from '../exports/utils';
 
@@ -23,7 +23,13 @@ const useCheckWalletNetwork = (store: IStore) => {
         return;
       }
 
-      getWalletNetwork(walletsConfig[store.user.authValue as SupportedWallet])
+      const wallet = getWalletConfig(store.user.authValue);
+      if (!wallet) {
+        setShouldModalOpen(false);
+        return;
+      }
+
+      getWalletNetwork(wallet)
         .then((networkPassphrase) => {
           if (
             networkPassphrase &&

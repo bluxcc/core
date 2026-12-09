@@ -14,6 +14,40 @@ import { apiSendOtp, apiVerifyOtp } from '../../../utils/api';
 import continueLoginProcess from '../../../stellar/processes/continueLoginProcess';
 import { hydrateUserFromJwt } from '../../../stellar/processes/hydrateUserFromJwt';
 
+const MAX_EMAIL_LENGTH = 40;
+
+const formatEmail = (email: string) => {
+  const characters = Array.from(email);
+  if (characters.length <= MAX_EMAIL_LENGTH) return email;
+
+  const atIndex = characters.lastIndexOf('@');
+  if (atIndex === -1) {
+    return `${characters.slice(0, MAX_EMAIL_LENGTH - 1).join('')}…`;
+  }
+
+  const localPart = characters.slice(0, atIndex);
+  const domain = characters.slice(atIndex);
+  // Keep the full domain when possible, with room for a recognizable prefix.
+  const localLimit = Math.max(8, MAX_EMAIL_LENGTH - domain.length - 1);
+  const displayLocalPart =
+    localPart.length > localLimit
+      ? [...localPart.slice(0, localLimit), '…']
+      : localPart;
+
+  const domainLimit = MAX_EMAIL_LENGTH - displayLocalPart.length;
+  const domainTailLength = Math.floor((domainLimit - 1) / 2);
+  const displayDomain =
+    domain.length > domainLimit
+      ? [
+          ...domain.slice(0, domainLimit - domainTailLength - 1),
+          '…',
+          ...domain.slice(-domainTailLength),
+        ]
+      : domain;
+
+  return [...displayLocalPart, ...displayDomain].join('');
+};
+
 const OTP = () => {
   const t = useLang();
   const store = useAppStore((store) => store);
@@ -23,6 +57,7 @@ const OTP = () => {
 
   const identifier = user?.authValue;
   const isSms = user?.authMethod === 'sms' || user?.authMethod === 'phone';
+  const email = user?.authMethod === 'email' ? identifier : undefined;
   const [otp, setOtp] = useState<string[]>(Array(6).fill(''));
   const [error, setError] = useState(false);
 
@@ -116,23 +151,40 @@ const OTP = () => {
         )}
       </div>
 
-      <div className="bluxcc:flex-col bluxcc:space-y-1 bluxcc:text-center">
+      <div className="bluxcc:w-full bluxcc:space-y-1 bluxcc:text-center">
         <p className="bluxcc:text-xl bluxcc:font-medium">
           {t('enterConfirmationCodeTitle')}
         </p>
-        {error ? (
-          <p className="bluxcc:flex bluxcc:h-10 bluxcc:items-center bluxcc:justify-center bluxcc:text-sm bluxcc:text-alert-error">
-            {t('invalidCodeError')}
-          </p>
-        ) : (
-          <p className="bluxcc:h-10 bluxcc:text-sm">
-            {t(
-              isSms
-                ? 'enterConfirmationCodeHelpSms'
-                : 'enterConfirmationCodeHelp',
-            )}
-          </p>
-        )}
+        <div className="bluxcc:flex bluxcc:min-h-10 bluxcc:flex-col bluxcc:gap-1">
+          {error ? (
+            <p className="bluxcc:flex bluxcc:flex-1 bluxcc:items-center bluxcc:justify-center bluxcc:text-sm bluxcc:text-alert-error">
+              {t('invalidCodeError')}
+            </p>
+          ) : (
+            <p className="bluxcc:text-sm">
+              {t(
+                isSms
+                  ? 'enterConfirmationCodeHelpSms'
+                  : 'enterConfirmationCodeHelp',
+              )}
+            </p>
+          )}
+          {email && (
+            <p
+              className="bluxcc:text-sm bluxcc:wrap-anywhere bluxcc:font-semibold"
+              dir="ltr"
+              style={{
+                color: appearance.textColor,
+                fontFamily: appearance.fontFamily,
+              }}
+            >
+              <span className="bluxcc:sr-only">{email}</span>
+              <span aria-hidden="true" title={email}>
+                {formatEmail(email)}
+              </span>
+            </p>
+          )}
+        </div>
       </div>
 
       <div className="bluxcc:mt-6 bluxcc:text-center">

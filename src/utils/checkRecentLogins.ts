@@ -1,5 +1,6 @@
 import { BluxEvent } from './events';
-import { canonicalWalletName, getWalletNetwork } from './helpers';
+import { getWalletNetwork } from './helpers';
+import { canonicalWalletName } from './walletNames';
 import { getState, setState } from '../store';
 import { SupportedWallet } from '../enums';
 import { walletsConfig } from '../wallets';

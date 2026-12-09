@@ -8,6 +8,14 @@ import { waitForTrezor } from '../utils/initializeTrezor';
 
 const TREZOR_PATH = "m/44'/148'/0'";
 
+// Connect 9 returned `{ payload: { error } }`. Connect 10 returns `{ error: { message } }`.
+// Read both so a failure still names the same cause either way.
+const trezorFailure = (result: {
+  error?: { message?: string };
+  payload?: { error?: string };
+}): string =>
+  result.error?.message || result.payload?.error || 'Unknown Trezor error';
+
 const getTrezorAddress = async (): Promise<string> => {
   const result = await TrezorConnect.stellarGetAddress({
     path: TREZOR_PATH,
@@ -15,7 +23,7 @@ const getTrezorAddress = async (): Promise<string> => {
   });
 
   if (!result.success) {
-    throw new Error(`BLUX: ${result.payload.error}`);
+    throw new Error(`BLUX: ${trezorFailure(result)}`);
   }
 
   return result.payload.address;
@@ -65,16 +73,16 @@ export const trezorConfig: IWallet = {
       const tx = new Transaction(xdrStr, options.network);
 
       const result = await TrezorConnect.stellarSignTransaction({
-        // TODO: the trezor package needs updating, move from the alpha version to an stable
-        // version, also, the documentation in github says that this is the way to use the new
-        // stable version: xdrBase64: tx.toXDR(). Needs testing.
-        transaction: tx,
+        // Keep sending the Stellar SDK Transaction instance. Trezor's object type
+        // rejects SDK MemoType ("text" and friends), and xdrBase64 is a different
+        // call that has not been verified against the Suite popup this build talks to.
+        transaction: tx as never,
         path: TREZOR_PATH,
         networkPassphrase: options.network,
       });
 
       if (!result.success) {
-        throw new Error(`BLUX: ${result.payload.error}`);
+        throw new Error(`BLUX: ${trezorFailure(result)}`);
       }
 
       tx.addSignature(

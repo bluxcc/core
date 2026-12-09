@@ -10,15 +10,16 @@ import { VarialLogo } from '../assets/VarialLogo';
 import CDNImage from '../components/CDNImage';
 import CDNFiles from '../constants/cdnFiles';
 import { SupportedWallet } from '../enums';
+import { resolveWalletName } from './walletNames';
 
 const handleLogos = (
-  wallet: SupportedWallet,
+  wallet: string,
   isDark: boolean,
   size: 'small' | 'large' = 'small',
 ) => {
   const smallStyle =
     'bluxcc:flex bluxcc:justify-center bluxcc:items-center bluxcc:size-10!';
-  switch (wallet) {
+  switch (resolveWalletName(wallet)) {
     case SupportedWallet.MetaMask:
       return <MetaMaskLogo />;
     case 'Rabet':

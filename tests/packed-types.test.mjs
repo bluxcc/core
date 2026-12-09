@@ -92,6 +92,8 @@ createConfig(inferredConfig);
 const namedConfig: IConfig = { appId: 'demo', excludeWallets: walletNames };
 createConfig(namedConfig);
 const canonicalWallets: IWalletNames = ['freighter', 'lobstr', 'trezor', 'metamask'];
+const walletAliases: IWalletNames = ['varial', 'Freighter (Varial)'];
+createConfig({ appId: 'demo', excludeWallets: walletAliases, orderWallets: walletAliases });
 createConfig({ appId: 'demo', excludeWallets: canonicalWallets });
 const storedWallets: IWalletNames = getState().config.excludeWallets;
 createConfig({ appId: 'demo', excludeWallets: ['Freighter', ' Wallet Connect ', 'Cactus Link'] });
