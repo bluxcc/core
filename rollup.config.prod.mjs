@@ -68,7 +68,7 @@ const config = [
         sourcemap: false,
       },
       {
-        file: 'dist/index.cjs.js',
+        file: 'dist/index.cjs',
         format: 'cjs',
         sourcemap: false,
       },

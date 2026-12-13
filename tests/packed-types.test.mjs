@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import {
+  access,
   mkdtemp,
   mkdir,
   readFile,
@@ -20,20 +21,29 @@ const pkg = JSON.parse(
   await readFile(path.join(project, 'package.json'), 'utf8'),
 );
 
-test('packed declarations compile for consumers and retain editor hints', async (t) => {
+test('the tarball includes both runtime entry points and consumer types retain editor hints', async (t) => {
   const root = await mkdtemp(path.join(tmpdir(), 'blux-packed-types-'));
   t.after(() => rm(root, { recursive: true, force: true }));
   const modules = path.join(root, 'node_modules');
   await mkdir(modules);
   const packageDir = path.join(modules, pkg.name);
   await mkdir(packageDir, { recursive: true });
-  const packed = JSON.parse(
+  const packages = JSON.parse(
     execFileSync(
       'npm',
-      ['pack', '--ignore-scripts', '--json', '--pack-destination', root],
+      [
+        'pack',
+        '--ignore-scripts',
+        '--no-dry-run',
+        '--json',
+        '--pack-destination',
+        root,
+      ],
       { cwd: project, encoding: 'utf8' },
     ),
-  )[0];
+  );
+  const packed = Array.isArray(packages) ? packages[0] : packages[pkg.name];
+  assert.ok(packed?.filename, `npm pack returns a tarball for ${pkg.name}`);
   execFileSync('tar', [
     '-xzf',
     path.join(root, packed.filename),
@@ -41,6 +51,11 @@ test('packed declarations compile for consumers and retain editor hints', async 
     packageDir,
     '--strip-components=1',
   ]);
+  const entryPoints = pkg.exports['.'];
+  for (const entryPoint of [entryPoints.import, entryPoints.require]) {
+    await access(path.join(packageDir, entryPoint));
+  }
+  assert.equal(path.extname(entryPoints.require), '.cjs');
   const dependencies = path.join(project, 'node_modules');
   for (const entry of await readdir(dependencies, { withFileTypes: true })) {
     if (entry.name.startsWith('.')) continue;

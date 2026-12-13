@@ -3,23 +3,25 @@
   "version": "0.3.13",
   "homepage": "https://blux.cc",
   "description": "Blux is a wallet infra for the Stellar network",
- "type": "module",
-  "main": "./dist/index.cjs.js",
+  "type": "module",
+  "main": "./dist/index.cjs",
   "module": "./dist/index.esm.js",
   "types": "./dist/index.d.ts",
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.esm.js",
-      "require": "./dist/index.cjs.js"
+      "require": "./dist/index.cjs"
     }
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/bluxcc/core"
+    "url": "git+https://github.com/bluxcc/core.git"
   },
   "files": [
-    "dist",
+    "dist/index.cjs",
+    "dist/index.esm.js",
+    "dist/**/*.d.ts",
     "src/assets/fonts/OFL.txt",
     "types"
   ],
